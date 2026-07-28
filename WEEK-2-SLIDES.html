@@ -375,11 +375,11 @@ tbody tr:last-child td { border-bottom: none; }
     <div class="title-wrap">
       <div class="eyebrow">React Workshop · Level 4</div>
       <h1 class="big">Week 2<br />State, Controlled Forms,<br />Validation &amp; CRUD</h1>
-      <p class="lede">Turn last week's static array into a working app — no backend until the very last step.</p>
+      <p class="lede">Turn last week's static array into a working app — all in React state, no backend.</p>
       <div class="title-meta">
-        <span>11 steps</span>
+        <span>10 steps</span>
         <span>2 sessions</span>
-        <span>~4–5 hours</span>
+        <span>~5 hours</span>
         <span><b>The app runs at the end of every step.</b></span>
       </div>
     </div>
@@ -412,11 +412,12 @@ tbody tr:last-child td { border-bottom: none; }
           <li>Add, edit, delete professionals</li>
           <li>A validated controlled form</li>
           <li>Live search that filters the list</li>
-          <li>Initial data loaded over the network</li>
+          <li>Every card expands independently</li>
         </ul>
       </div>
     </div>
     <p class="note">Everything in between is one idea: <strong>the screen is a function of state.</strong> Change state, React re-renders.</p>
+    <p class="note"><strong>The stylesheet is provided.</strong> <code class="i">App.css</code> already has every class you'll need — you're writing the JSX and the logic, not the CSS.</p>
   </div>
   <div class="foot"></div>
   <div class="nt">
@@ -427,7 +428,7 @@ tbody tr:last-child td { border-bottom: none; }
 <section class="slide" data-sec="Front" data-step="Overview">
   <div class="top"><span class="step">Overview</span><span class="sep">/</span><span>Roadmap</span></div>
   <div class="body">
-    <h3>Two sessions, eleven steps</h3>
+    <h3>Two sessions, ten steps</h3>
     <div class="roadmap">
       <div class="hd">Session 1</div>
       <div class="hd">Session 2</div>
@@ -444,7 +445,6 @@ tbody tr:last-child td { border-bottom: none; }
         <div class="rm"><span class="n">07</span><span class="t">Validation</span><span class="d">45m</span></div>
         <div class="rm"><span class="n">08</span><span class="t">Update / Edit</span><span class="d">35m</span></div>
         <div class="rm"><span class="n">09</span><span class="t">Consolidate</span><span class="d">20m</span></div>
-        <div class="rm"><span class="n">10</span><span class="t">Fetching the initial data</span><span class="d">35m</span></div>
       </div>
     </div>
   </div>
@@ -454,37 +454,22 @@ tbody tr:last-child td { border-bottom: none; }
   </div>
 </section>
 
-<section class="slide" data-sec="Front" data-step="Prep">
-  <div class="top"><span class="step">Before class</span><span class="sep">/</span><span>Setup</span></div>
+<section class="slide" data-sec="Front" data-step="Where state lives">
+  <div class="top"><span class="step">Overview</span><span class="sep">/</span><span>The finished shape</span></div>
   <div class="body">
-    <h2>Prep: the mock server</h2>
-    <p class="note">Step 10 needs <code class="i">http://localhost:4000/api/professionals</code> live. Get this running <strong>before</strong> the session — not in the moment.</p>
-    <pre class="sm"><code>npx json-server db.json --port 4000 --routes routes.json</code></pre>
-    <div class="cols">
-      <div>
-        <div class="pre-label">db.json</div>
-        <pre class="xs"><code>{
-  "professionals": [
-    /* the 3 objects from Week 1,
-       each with an "id" */
-  ]
-}</code></pre>
-      </div>
-      <div>
-        <div class="pre-label">routes.json</div>
-        <pre class="xs"><code>// maps /api/professionals -&gt; /professionals
-{ "/api/*": "/$1" }</code></pre>
-      </div>
+    <h3>Three components. Six pieces of state.</h3>
+    <div class="roadmap" style="grid-template-columns:1fr">
+      <div class="rm"><span class="n">App</span><span class="t"><code class="i">professionals</code> · <code class="i">query</code> · <code class="i">editingId</code></span><span class="d">owns the data</span></div>
+      <div class="rm"><span class="n">Form</span><span class="t"><code class="i">form</code> · <code class="i">errors</code> · <code class="i">touched</code></span><span class="d">owns the typing</span></div>
+      <div class="rm"><span class="n">Card</span><span class="t"><code class="i">expanded</code></span><span class="d">owns its own toggle</span></div>
     </div>
-    <ul class="pts tight">
-      <li><strong>CORS</strong> — json-server allows it by default. A hand-rolled Express mock will not, and the console error won't clearly say "CORS."</li>
-      <li><strong>Have a fallback</strong> if someone's port 4000 is already taken.</li>
-    </ul>
+    <p class="note">Two more values are <strong>calculated</strong> in <code class="i">App</code>, never stored: <code class="i">visible</code> (the filtered list) and <code class="i">editing</code> (the professional being edited).</p>
+    <p class="note">Don't build this now — it's the destination. Every step adds one piece.</p>
   </div>
   <div class="foot"></div>
   <div class="nt">
-    <p>This slide is here at the front on purpose — it's your own checklist, not a teaching slide. Skip past it in class.</p>
-    <p>Test the URL in a browser tab before students arrive. If you're on shared campus wifi, confirm nothing else holds port 4000.</p>
+    <p>Show this once at the start and once again in Step 9 as a recap. Students following along find it much easier when they know which component a piece of state is heading for.</p>
+    <p>The split matters: <code>App</code> owns the list because a card can't delete itself out of a list it doesn't own. The card owns <code>expanded</code> because nobody else cares about it.</p>
   </div>
 </section>
 
@@ -621,7 +606,14 @@ tbody tr:last-child td { border-bottom: none; }
   <div class="body">
     <h3>Exercise</h3>
     <h2>Add a "Contact" button to <code class="i">ProfessionalCard</code> that logs that professional's name.</h2>
-    <p class="note">Everything they need is on the previous two slides. Expect the <code class="i">onClick={fn()}</code> mistake at least once — that's the point.</p>
+    <pre class="sm good"><code>function handleContact() {
+  console.log(`Contacting ${professional.name}`);
+}
+
+&lt;button type="button" className="btn" onClick={handleContact}&gt;
+  Contact
+&lt;/button&gt;</code></pre>
+    <p class="note">Expect the <code class="i">onClick={fn()}</code> mistake at least once — that's the point.</p>
   </div>
   <div class="foot">
     <div class="status ok"><span class="rail"></span><span class="txt"><span class="tag">App works now</span><span class="val">Cards have a button that logs to console</span></span></div>
@@ -775,7 +767,7 @@ setCount(prev =&gt; prev + 1);</code></pre>
   </div>
   <div class="foot"></div>
   <div class="nt">
-    <p>This step looks small but it's load-bearing: Step 5's empty state and Step 10's loading/error states are both just conditional rendering.</p>
+    <p>This step looks small but it's load-bearing: Step 5's empty state, Step 7's error messages and Step 8's two-mode button are all just conditional rendering.</p>
   </div>
 </section>
 
@@ -833,8 +825,15 @@ setCount(prev =&gt; prev + 1);</code></pre>
   <div class="body">
     <h3>Exercise — Steps 2 + 3 together</h3>
     <h2>"Show more / Show less" on the card description.</h2>
-    <pre class="sm"><code>const [expanded, setExpanded] = useState(false);</code></pre>
-    <p class="note">Put the state <strong>inside <code class="i">ProfessionalCard</code></strong>, then render either the truncated or the full description.</p>
+    <pre class="xs"><code>const [expanded, setExpanded] = useState(false);
+
+const isLong = professional.description.length &gt; TRUNCATE_AT;
+
+const description =
+  expanded || !isLong
+    ? professional.description
+    : `${professional.description.slice(0, TRUNCATE_AT)}…`;</code></pre>
+    <p class="note">Put the state <strong>inside <code class="i">ProfessionalCard</code></strong>. <code class="i">TRUNCATE_AT</code> is a plain constant above the component — <code class="i">110</code> works well.</p>
     <div class="callout info">
       <div class="bar"></div>
       <div class="inner">
@@ -933,12 +932,19 @@ setCount(prev =&gt; prev + 1);</code></pre>
   <div class="top"><span class="step">Step 4d</span><span class="sep">/</span><span>The fix</span><span class="time">35 min</span></div>
   <div class="body">
     <h2>Give every professional an <code class="i">id</code></h2>
-    <ul class="pts tight">
-      <li>Add an <code class="i">id</code> to each seed object</li>
-      <li>Use <code class="i">key={professional.id}</code></li>
-      <li>Delete by id, not by index</li>
-    </ul>
-    <pre class="good"><code>setProfessionals(prev =&gt; prev.filter(p =&gt; p.id !== id));</code></pre>
+    <pre class="xs good"><code>&lt;ProfessionalCard
+  key={professional.id}
+  professional={professional}
+  onDelete={handleDelete}
+/&gt;
+
+// in the card — the arrow wrapper supplies the argument
+&lt;button onClick={() =&gt; onDelete(professional.id)}&gt;Delete&lt;/button&gt;
+
+// in App
+function handleDelete(id) {
+  setProfessionals(prev =&gt; prev.filter(p =&gt; p.id !== id));
+}</code></pre>
     <p class="note">Same click, same list — but now React can tell which card is which, so the expanded state follows the right person.</p>
   </div>
   <div class="foot">
@@ -986,9 +992,16 @@ setCount(prev =&gt; prev + 1);</code></pre>
   <div class="top"><span class="step">Step 5</span><span class="sep">/</span><span>Search · derived state</span><span class="time">25 min</span></div>
   <div class="body">
     <h2>Your first controlled input</h2>
-    <pre class="sm"><code>const [query, setQuery] = useState("");
+    <pre class="xs"><code>const [query, setQuery] = useState("");
 
-&lt;input value={query} onChange={e =&gt; setQuery(e.target.value)} /&gt;</code></pre>
+&lt;input
+  className="search-input"
+  type="search"
+  value={query}
+  onChange={(e) =&gt; setQuery(e.target.value)}
+  placeholder="Search by name…"
+  aria-label="Search professionals by name"
+/&gt;</code></pre>
     <p class="note">The input's <code class="i">value</code> comes <em>from</em> state, and every keystroke puts it <em>back</em> into state. That round trip is the whole idea — we'll take it apart properly in Step 6.</p>
   </div>
   <div class="foot"></div>
@@ -1053,7 +1066,7 @@ setCount(prev =&gt; prev + 1);</code></pre>
     <div class="status ok"><span class="rail"></span><span class="txt"><span class="tag">App works now</span><span class="val">Searchable, deletable list</span></span></div>
   </div>
   <div class="nt">
-    <p>Have them type <code>zzz</code> into the search box to see it. You'll use the same trick in Step 10d to trigger the empty state over the network.</p>
+    <p>Have them type <code>zzz</code> into the search box to see it. Then delete every professional one by one — the same message covers both "nothing matches" and "nothing exists."</p>
   </div>
 </section>
 
@@ -1064,7 +1077,7 @@ setCount(prev =&gt; prev + 1);</code></pre>
       <div class="section-num">Checkpoint</div>
       <h1>A searchable,<br />deletable list.</h1>
       <p class="lede">Covered: events, <code class="i">useState</code>, conditional rendering, lifting state up, keys, immutability, derived state.</p>
-      <p class="note">Next session: the form. Create, validate, edit — then load the data over the network.</p>
+      <p class="note">Next session: the form. Create, validate, then edit — and the app is done.</p>
     </div>
   </div>
   <div class="foot">
@@ -1083,10 +1096,10 @@ setCount(prev =&gt; prev + 1);</code></pre>
   <div class="body">
     <div class="title-wrap">
       <div class="eyebrow">React Workshop · Level 4 · Week 2</div>
-      <h1 class="big">Session 2<br />Forms, validation,<br />and the network</h1>
+      <h1 class="big">Session 2<br />Forms, validation,<br />and editing</h1>
       <div class="title-meta">
-        <span>Steps <b>06 – 10</b></span>
-        <span><b>~3 hours</b></span>
+        <span>Steps <b>06 – 09</b></span>
+        <span><b>~2.5 hours</b></span>
       </div>
     </div>
   </div>
@@ -1156,12 +1169,15 @@ setCount(prev =&gt; prev + 1);</code></pre>
   <div class="top"><span class="step">Step 6b</span><span class="sep">/</span><span>Multiple fields</span><span class="time">45 min</span></div>
   <div class="body">
     <h2>One state object, one handler</h2>
-    <pre class="sm"><code>const [form, setForm] = useState({ name: "", title: "", description: "" });
+    <pre class="xs"><code>const EMPTY_FORM = { name: "", title: "", email: "", description: "" };
+
+const [form, setForm] = useState(EMPTY_FORM);
 
 function handleChange(e) {
   setForm(prev =&gt; ({ ...prev, [e.target.name]: e.target.value }));
 }</code></pre>
-    <p class="note">Every input gets a <code class="i">name</code> attribute matching its key, and they all share <code class="i">handleChange</code>. Adding a fourth field costs one input and one key — no new handler.</p>
+    <p class="note">Every input gets a <code class="i">name</code> attribute matching its key, and they all share <code class="i">handleChange</code>. Adding a fifth field costs one input and one key — no new handler.</p>
+    <p class="note"><code class="i">email</code> is in there from the start, so Step 7's regex rule has something to check. A field in the JSX but missing from <code class="i">EMPTY_FORM</code> starts uncontrolled and React warns.</p>
   </div>
   <div class="foot"></div>
   <div class="nt">
@@ -1216,13 +1232,18 @@ function handleChange(e) {
 <section class="slide" data-sec="Step 6" data-step="6c — Submit">
   <div class="top"><span class="step">Step 6c</span><span class="sep">/</span><span>Append immutably</span><span class="time">45 min</span></div>
   <div class="body">
-    <h2>Add to the list</h2>
-    <pre class="good"><code>setProfessionals(prev =&gt; [...prev, { ...form, id: crypto.randomUUID() }]);</code></pre>
+    <h2>Add to the list, then clear the form</h2>
+    <pre class="xs good"><code>// in App
+setProfessionals(prev =&gt; [...prev, { ...form, id: crypto.randomUUID() }]);
+
+// in the form, after onSubmit(form)
+setForm(initialValues);
+setErrors({});
+setTouched({});</code></pre>
     <ul class="pts tight">
       <li><code class="i">[...prev, newItem]</code> — a new array, not <code class="i">.push()</code></li>
       <li><code class="i">{ ...form }</code> — a copy, so later edits to the form don't reach into the list</li>
       <li><code class="i">crypto.randomUUID()</code> — a real id, so the Step 4 fix keeps working</li>
-      <li>Reset the form afterwards</li>
     </ul>
   </div>
   <div class="foot"></div>
@@ -1236,8 +1257,19 @@ function handleChange(e) {
   <div class="top"><span class="step">Step 6d</span><span class="sep">/</span><span>Extract the component</span><span class="time">45 min</span></div>
   <div class="body">
     <h2>Extract <code class="i">ProfessionalForm</code> — now, not later</h2>
-    <pre class="sm"><code>&lt;ProfessionalForm onSubmit={handleAdd} /&gt;</code></pre>
+    <pre class="xs"><code>&lt;ProfessionalForm
+  initialValues={EMPTY_FORM}
+  isEditing={false}
+  onSubmit={handleSubmit}
+  onCancel={handleCancel}
+/&gt;
+
+function ProfessionalForm({ initialValues, isEditing, onSubmit, onCancel }) {
+  const [form, setForm] = useState(initialValues);
+  ...
+}</code></pre>
     <p class="lede">Data down as props. Events up as callbacks.</p>
+    <p class="note"><code class="i">isEditing</code> and <code class="i">onCancel</code> do nothing yet — Step 8 switches them on. Wiring them now means the edit step is purely additive.</p>
     <div class="callout info">
       <div class="bar"></div>
       <div class="inner">
@@ -1276,10 +1308,13 @@ function handleChange(e) {
   <div class="top"><span class="step">Step 7a</span><span class="sep">/</span><span>Plain JavaScript</span><span class="time">45 min</span></div>
   <div class="body">
     <h2>Write it outside the component</h2>
-    <pre class="xs good"><code>function validate(form) {
+    <pre class="xs good"><code>const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate(form) {
   const errors = {};
   if (!form.name.trim()) errors.name = "Name is required";
   if (form.title.trim().length &lt; 3) errors.title = "Title must be at least 3 characters";
+  if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = "Enter a valid email address";
   if (form.description.trim().length &lt; 20) errors.description = "Please write at least 20 characters";
   return errors;
 }</code></pre>
@@ -1296,15 +1331,22 @@ function handleChange(e) {
   <div class="top"><span class="step">Step 7b</span><span class="sep">/</span><span>Validate on submit</span><span class="time">45 min</span></div>
   <div class="body">
     <h2>Check, store, bail out</h2>
-    <pre class="sm"><code>const errors = validate(form);
-if (Object.keys(errors).length &gt; 0) {
-  setErrors(errors);
-  return;
+    <pre class="xs"><code>function handleSubmit(e) {
+  e.preventDefault();
+
+  const nextErrors = validate(form);
+  setErrors(nextErrors);
+  setTouched(Object.fromEntries(FIELDS.map((field) =&gt; [field, true])));
+
+  if (Object.keys(nextErrors).length &gt; 0) return;
+
+  onSubmit(form);
 }</code></pre>
     <div>
       <div class="pre-label">Then show them</div>
-      <pre class="sm"><code>{errors.name &amp;&amp; &lt;span className="error"&gt;{errors.name}&lt;/span&gt;}</code></pre>
+      <pre class="sm"><code>{errorFor("name") &amp;&amp; &lt;span className="form-error"&gt;{errors.name}&lt;/span&gt;}</code></pre>
     </div>
+    <p class="note">Marking every field touched on submit is what makes errors appear for fields they never visited.</p>
     <p class="note">Same <code class="i">&amp;&amp;</code> pattern from Step 3 — and here the left side is a string, so an empty message would render nothing anyway.</p>
   </div>
   <div class="foot"></div>
@@ -1319,11 +1361,17 @@ if (Object.keys(errors).length &gt; 0) {
   <div class="body">
     <h2>Now fix the UX</h2>
     <p class="lede">Errors shouting at you before you've typed anything is bad design.</p>
-    <ul class="pts">
-      <li>Add a <code class="i">touched</code> state object</li>
-      <li>Set <code class="i">touched[field] = true</code> on <code class="i">onBlur</code></li>
-      <li>Only show an error if <code class="i">touched[field] &amp;&amp; errors[field]</code></li>
-    </ul>
+    <pre class="xs"><code>const [touched, setTouched] = useState({});
+
+function handleBlur(e) {
+  setTouched(prev =&gt; ({ ...prev, [e.target.name]: true }));
+  setErrors(validate(form));
+}
+
+// only show a message once the field has been left
+function errorFor(field) {
+  return touched[field] ? errors[field] : undefined;
+}</code></pre>
     <p class="note">The validation logic doesn't change at all. All you've changed is <em>when the message is allowed to appear.</em></p>
   </div>
   <div class="foot"></div>
@@ -1336,9 +1384,13 @@ if (Object.keys(errors).length &gt; 0) {
 <section class="slide" data-sec="Step 7" data-step="7d — Regex">
   <div class="top"><span class="step">Step 7d</span><span class="sep">/</span><span>Beyond length checks</span><span class="time">45 min</span></div>
   <div class="body">
-    <h2>Add a regex rule</h2>
-    <p class="lede">An email or a phone number — something that isn't just "is it long enough."</p>
+    <h2>The regex rule</h2>
+    <pre class="sm"><code>const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if (!EMAIL_PATTERN.test(form.email.trim()))
+  errors.email = "Enter a valid email address";</code></pre>
     <p class="note">The point isn't the regex itself. It's that <code class="i">validate</code> is <strong>ordinary JavaScript</strong>, so any check you can express in JS is a validation rule. Length, format, cross-field ("password and confirmation must match"), anything.</p>
+    <p class="note">Use <code class="i">&lt;textarea&gt;</code> for the description — it's validated at 20+ characters. In React a textarea takes <code class="i">value</code>, not children.</p>
   </div>
   <div class="foot">
     <div class="status ok"><span class="rail"></span><span class="txt"><span class="tag">App works now</span><span class="val">The form rejects bad input with per-field messages</span></span></div>
@@ -1370,13 +1422,19 @@ if (Object.keys(errors).length &gt; 0) {
   <div class="top"><span class="step">Step 8</span><span class="sep">/</span><span>Update / Edit</span><span class="time">35 min</span></div>
   <div class="body">
     <h2>One extra piece of state decides the mode</h2>
-    <pre class="sm"><code>const [editingId, setEditingId] = useState(null);
+    <pre class="xs"><code>const [editingId, setEditingId] = useState(null);
 
-function handleEdit(p) {
-  setEditingId(p.id);
-  setForm(p);
+// derived, not stored — Step 5's rule again
+const editing = professionals.find((p) =&gt; p.id === editingId);
+
+function handleEdit(professional) {
+  setEditingId(professional.id);
+}
+
+function handleCancel() {
+  setEditingId(null);
 }</code></pre>
-    <p class="note"><code class="i">null</code> means "creating." Any id means "editing that one." The form fills up from the professional you clicked.</p>
+    <p class="note"><code class="i">null</code> means "creating." Any id means "editing that one." Notice <code class="i">handleEdit</code> stores only the <strong>id</strong> — the professional itself is looked up during render.</p>
   </div>
   <div class="foot"></div>
   <div class="nt">
@@ -1403,13 +1461,14 @@ function handleEdit(p) {
       </div>
       <div>
         <div class="pre-label good">Do</div>
-        <pre class="xs good"><code>function handleEdit(p) {
-  setEditingId(p.id);
-  setForm(p);
-}</code></pre>
+        <pre class="xs good"><code>&lt;ProfessionalForm
+  key={editingId ?? "new"}
+  initialValues={editing ?? EMPTY_FORM}
+/&gt;</code></pre>
       </div>
     </div>
-    <p class="note">You already know which professional was clicked, at the moment it was clicked. An effect throws that away and then works to reconstruct it.</p>
+    <p class="lede">Change the <code class="i">key</code>, get a different component — with fresh state.</p>
+    <p class="note">This is <strong>Step 4 again</strong>. A key tells React "which one is this?" — and when the answer changes, React builds a new one instead of reusing the old. The form reads <code class="i">initialValues</code> on mount and fills itself. No syncing, no effect.</p>
   </div>
   <div class="foot">
     <div class="status brk"><span class="rail"></span><span class="txt"><span class="tag">Break it</span><span class="val">If you don't say this explicitly, they will write the effect</span></span></div>
@@ -1424,12 +1483,16 @@ function handleEdit(p) {
   <div class="top"><span class="step">Step 8</span><span class="sep">/</span><span>Submit branches</span><span class="time">35 min</span></div>
   <div class="body">
     <h2>One submit, two paths</h2>
-    <pre class="xs"><code>if (editingId) {
-  setProfessionals(prev =&gt;
-    prev.map(p =&gt; (p.id === editingId ? { ...p, ...form } : p))
-  );
-} else {
-  setProfessionals(prev =&gt; [...prev, { ...form, id: crypto.randomUUID() }]);
+    <pre class="xs"><code>function handleSubmit(values) {
+  if (editingId) {
+    setProfessionals(prev =&gt;
+      prev.map(p =&gt; (p.id === editingId ? { ...p, ...values } : p))
+    );
+  } else {
+    setProfessionals(prev =&gt; [...prev, { ...values, id: crypto.randomUUID() }]);
+  }
+
+  handleCancel();   // back to "add" mode, which also resets the form
 }</code></pre>
     <p class="note"><code class="i">.map()</code> is the immutable <strong>update</strong> tool: return a changed copy for the one you want, return the original for everything else.</p>
   </div>
@@ -1488,7 +1551,17 @@ function handleEdit(p) {
       <li>Edit a state value directly in the panel and watch the UI follow</li>
     </ul>
     <p class="note">Everything abstract about "state drives the screen" becomes literal here. Most students have never opened this panel.</p>
-    <p class="note">Also: add a confirm before delete. <code class="i">window.confirm</code> is fine at this level.</p>
+    <div>
+      <div class="pre-label">Last touch — confirm before deleting</div>
+      <pre class="xs"><code>function handleDelete(id) {
+  const professional = professionals.find(p =&gt; p.id === id);
+  if (!window.confirm(`Delete ${professional.name}?`)) return;
+
+  setProfessionals(prev =&gt; prev.filter(p =&gt; p.id !== id));
+
+  if (editingId === id) handleCancel();   // don't edit what's gone
+}</code></pre>
+    </div>
   </div>
   <div class="foot"></div>
   <div class="nt">
@@ -1517,238 +1590,6 @@ function handleEdit(p) {
   </div>
 </section>
 
-<!-- ══════════════════════════ STEP 10 ══════════════════════════ -->
-
-<section class="slide" data-sec="Step 10">
-  <div class="top"><span class="step">Step 10</span><span class="sep">/</span><span>Fetching the initial data</span><span class="time">35 min</span></div>
-  <div class="body">
-    <div class="section-card">
-      <div class="section-num">Step 10</div>
-      <h1>Fetching the<br />initial data</h1>
-      <p class="lede">Only the <em>initial load</em> moves to the network. Create, update and delete stay in state exactly as you built them.</p>
-    </div>
-  </div>
-  <div class="foot"></div>
-  <div class="nt">
-    <p>The API is read-only for now, deliberately. That means exactly one new concept — <code>useEffect</code> — instead of five at once.</p>
-    <p>Check your mock server is actually running before you start this step.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="10a — Empty">
-  <div class="top"><span class="step">Step 10a</span><span class="sep">/</span><span>Delete the seed array</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>Start by emptying it</h2>
-    <pre class="sm"><code>const [professionals, setProfessionals] = useState([]);
-// was useState([ ...3 hardcoded objects ])</code></pre>
-    <p class="lede">The list renders empty. Now ask: where should the data come from?</p>
-    <p class="note">This is the framing moment for the whole step — the app is suddenly missing something, and the network is the answer.</p>
-  </div>
-  <div class="foot"></div>
-  <div class="nt">
-    <p>Let the empty page sit on the projector for a moment. The absence is what motivates the rest of the step.</p>
-    <p>Note the initial value is <code>[]</code> and not <code>null</code> — that's what stops <code>.map</code> crashing on the first render, before the data arrives.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="10b — Fetch">
-  <div class="top"><span class="step">Step 10b</span><span class="sep">/</span><span>Fetch on mount</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>Fetch on mount</h2>
-    <pre class="xs"><code>const API_URL = "http://localhost:4000/api/professionals";
-
-useEffect(() =&gt; {
-  async function loadProfessionals() {
-    const res = await fetch(API_URL);
-    const data = await res.json();
-    setProfessionals(data);
-  }
-  loadProfessionals();
-}, []);</code></pre>
-    <p class="note">Fetching isn't rendering — it reaches outside React. That's what an <strong>effect</strong> is for.</p>
-  </div>
-  <div class="foot"></div>
-  <div class="nt">
-    <p>Don't explain the dependency array yet — it's gotcha #2 and gets its own slide. Just say "we'll come back to the empty brackets."</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="10b — Fetch">
-  <div class="top"><span class="step">Step 10b</span><span class="sep">/</span><span>Order of events</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>Effects run <em>after</em> the render, not during</h2>
-    <div class="loop">
-      <span class="node">render with []</span><span class="arrow">→</span>
-      <span class="node">effect runs</span><span class="arrow">→</span>
-      <span class="node">fetch resolves</span><span class="arrow">→</span>
-      <span class="node">setProfessionals</span><span class="arrow">→</span>
-      <span class="node hi">re-render with data</span>
-    </div>
-    <p class="lede">The component renders empty first. Always.</p>
-    <p class="note">That first empty render isn't a bug to eliminate — it's a state to design for. That's exactly what the loading UI on the next slide is.</p>
-  </div>
-  <div class="foot"></div>
-  <div class="nt">
-    <p>Walk this out loud, slowly. Nearly every misunderstanding about <code>useEffect</code> comes from expecting the data to be there on the first render.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="10c — States">
-  <div class="top"><span class="step">Step 10c</span><span class="sep">/</span><span>Loading and error</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>The real version</h2>
-    <pre class="xs"><code>const [loading, setLoading] = useState(true);
-const [error, setError] = useState(null);
-
-useEffect(() =&gt; {
-  async function loadProfessionals() {
-    try {
-      const res = await fetch(API_URL);
-      if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-      const data = await res.json();
-      setProfessionals(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-  loadProfessionals();
-}, []);</code></pre>
-  </div>
-  <div class="foot"></div>
-  <div class="nt">
-    <p><code>finally</code> is the right home for <code>setLoading(false)</code> — it runs whether the fetch succeeded or failed, so there's no path that leaves the spinner stuck.</p>
-    <p><code>loading</code> starts as <code>true</code>, not <code>false</code> — the fetch is already on its way before the first paint.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="10c — States">
-  <div class="top"><span class="step">Step 10c</span><span class="sep">/</span><span>Four outcomes</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>Render all four</h2>
-    <pre class="sm"><code>if (loading) return &lt;p&gt;Loading professionals…&lt;/p&gt;;
-if (error) return &lt;p className="error"&gt;{error}&lt;/p&gt;;
-// then inside the list:
-// visible.length === 0 &amp;&amp; &lt;p&gt;No professionals found&lt;/p&gt;</code></pre>
-    <p class="lede">Loading · Error · Empty · Success</p>
-    <p class="note">This is Step 3's conditional rendering doing real work — early return, early return, then <code class="i">&amp;&amp;</code>. Nothing new, just applied.</p>
-  </div>
-  <div class="foot"></div>
-  <div class="nt">
-    <p>Call back to Step 3 explicitly. It's satisfying for them to realise the "small" step is what makes this one easy.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="10d — Trigger">
-  <div class="top"><span class="step">Step 10d</span><span class="sep">/</span><span>Trigger each one</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>Make each one happen on purpose</h2>
-    <div class="roadmap" style="grid-template-columns:1fr">
-      <div class="rm"><span class="n">01</span><span class="t"><strong>Loading</strong> — throttle the network in DevTools so it's visible for more than 16ms</span><span class="d"></span></div>
-      <div class="rm"><span class="n">02</span><span class="t"><strong>Error</strong> — stop the mock server, refresh</span><span class="d"></span></div>
-      <div class="rm"><span class="n">03</span><span class="t"><strong>404</strong> — point <code class="i">API_URL</code> at <code class="i">/api/professionalz</code></span><span class="d"></span></div>
-      <div class="rm"><span class="n">04</span><span class="t"><strong>Empty</strong> — search for <code class="i">zzz</code></span><span class="d"></span></div>
-    </div>
-    <p class="lede">Don't describe these. Trigger them live.</p>
-  </div>
-  <div class="foot">
-    <div class="status brk"><span class="rail"></span><span class="txt"><span class="tag">Break it</span><span class="val">Four deliberate failures, one after another</span></span></div>
-  </div>
-  <div class="nt">
-    <p>The whole point of writing four branches is that students only ever exercise the success path. Making the other three visible is what makes them feel necessary.</p>
-    <p>The 404 one sets up gotcha #3 perfectly — do them in this order.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="Gotchas">
-  <div class="top"><span class="step">Step 10</span><span class="sep">/</span><span>Gotcha 1 of 5</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>The effect callback can't be <code class="i">async</code></h2>
-    <pre class="brk"><code>useEffect(async () =&gt; { ... }, []);   // wrong</code></pre>
-    <p class="note">An <code class="i">async</code> function always returns a Promise — but React expects the effect to return either nothing or a <strong>cleanup function</strong>. Hand it a Promise and it has no idea what to do with it.</p>
-    <p class="note">Hence the inner <code class="i">loadProfessionals</code>: declare it, then call it.</p>
-  </div>
-  <div class="foot"></div>
-  <div class="nt">
-    <p>This explains the slightly odd shape of the code on the earlier slide — students always wonder why you can't just make the callback async.</p>
-    <p>Cleanup functions are a week 3 topic. Mention the name, don't teach it.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="Gotchas">
-  <div class="top"><span class="step">Step 10</span><span class="sep">/</span><span>Gotcha 2 of 5</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>The dependency array</h2>
-    <ul class="pts">
-      <li><code class="i">[]</code> — run once, on mount</li>
-      <li><code class="i">[query]</code> — run again whenever <code class="i">query</code> changes</li>
-      <li><strong>nothing at all</strong> — run after <em>every single render</em></li>
-    </ul>
-    <pre class="brk"><code>useEffect(() =&gt; { ...fetch... });   // no array = infinite loop</code></pre>
-    <p class="note">Fetch → <code class="i">setProfessionals</code> → re-render → effect runs again → fetch → …</p>
-  </div>
-  <div class="foot">
-    <div class="status brk"><span class="rail"></span><span class="txt"><span class="tag">Break it</span><span class="val">Demo the loop. It's a ten-second lesson they never forget.</span></span></div>
-  </div>
-  <div class="nt">
-    <p>Open the Network tab first, then remove the array. The requests scrolling endlessly is the whole demo.</p>
-    <p>Put it back before anyone's laptop fan takes off.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="Gotchas">
-  <div class="top"><span class="step">Step 10</span><span class="sep">/</span><span>Gotcha 3 of 5</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2><code class="i">fetch</code> does not throw on 404</h2>
-    <p class="lede">It only rejects on network failure. A 404 or a 500 resolves perfectly happily.</p>
-    <pre class="good"><code>if (!res.ok) throw new Error(`Request failed: ${res.status}`);</code></pre>
-    <p class="note">Without that line, <code class="i">res.json()</code> tries to parse the server's HTML error page and you get <code class="i">Unexpected token '&lt;'</code> — an error message that tells you nothing about the actual problem.</p>
-  </div>
-  <div class="foot">
-    <div class="status brk"><span class="rail"></span><span class="txt"><span class="tag">Break it</span><span class="val">Every student gets caught by this one</span></span></div>
-  </div>
-  <div class="nt">
-    <p>Show the confusing error first — remove the <code>res.ok</code> check and point the URL at <code>/api/professionalz</code>. Then add the check back and show the useful message.</p>
-    <p>The lesson generalises: a confusing error often means you're two steps past the real failure.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="Gotchas">
-  <div class="top"><span class="step">Step 10</span><span class="sep">/</span><span>Gotcha 4 of 5</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h2>Two requests in the Network tab</h2>
-    <p class="lede">StrictMode double-invokes effects in development. <code class="i">main.jsx:6</code> has it on.</p>
-    <ul class="pts tight">
-      <li>It's <strong>intentional</strong> — React is checking your effect can safely run twice</li>
-      <li>It's <strong>development only</strong> — it does not happen in a production build</li>
-      <li>It is <em>not</em> an infinite loop and <em>not</em> your bug</li>
-    </ul>
-  </div>
-  <div class="foot">
-    <div class="status brk"><span class="rail"></span><span class="txt"><span class="tag">Break it</span><span class="val">Pre-empt this BEFORE you write the effect</span></span></div>
-  </div>
-  <div class="nt">
-    <p>Say this <em>before</em> they open the Network tab, not after the panic. Otherwise ten minutes vanish into "did I write an infinite loop?"</p>
-    <p>Good contrast with gotcha #2: two requests is StrictMode, a thousand requests is a missing dependency array.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 10" data-step="Gotchas">
-  <div class="top"><span class="step">Step 10</span><span class="sep">/</span><span>Gotcha 5 of 5</span><span class="time">35 min</span></div>
-  <div class="body">
-    <h1 class="big">Students write only<br />the success path.</h1>
-    <p class="lede">Loading · Error · Empty · Success — every one of them will happen to a real user.</p>
-    <p class="note">A blank screen with no explanation is the default outcome of forgetting the other three.</p>
-  </div>
-  <div class="foot">
-    <div class="status ok"><span class="rail"></span><span class="txt"><span class="tag">App works now</span><span class="val">Data loads from the network, all four states handled</span></span></div>
-  </div>
-  <div class="nt">
-    <p>The habit is the deliverable here, more than the syntax: whenever you fetch, ask what the screen shows in all four cases.</p>
-  </div>
-</section>
-
 <!-- ══════════════════════════ CLOSE ══════════════════════════ -->
 
 <section class="slide" data-sec="Close" data-step="Error table">
@@ -1767,10 +1608,10 @@ if (error) return &lt;p className="error"&gt;{error}&lt;/p&gt;;
           <tr><td>A literal <code class="i">0</code> on screen</td><td><code class="i">{arr.length &amp;&amp; ...}</code></td></tr>
           <tr><td>Wrong item updates/expands after delete</td><td><code class="i">key={index}</code></td></tr>
           <tr><td>Stale filtered list</td><td>Derived data stored in state</td></tr>
-          <tr><td>Infinite re-render loop</td><td>Missing dependency array on <code class="i">useEffect</code></td></tr>
-          <tr><td>Two network requests per load</td><td>StrictMode double-invoke (dev only, intentional)</td></tr>
-          <tr><td><code class="i">Unexpected token '&lt;'</code> from <code class="i">res.json()</code></td><td>Unchecked <code class="i">res.ok</code> — server returned an HTML error page</td></tr>
-          <tr><td><code class="i">.map is not a function</code> on first render</td><td>Rendering before the fetch resolves, or initial state isn't <code class="i">[]</code></td></tr>
+          <tr><td>"Changing an uncontrolled input to be controlled"</td><td>Field missing from <code class="i">EMPTY_FORM</code></td></tr>
+          <tr><td>Edit fills the form with the wrong person</td><td><code class="i">key</code> on the form isn't tied to <code class="i">editingId</code></td></tr>
+          <tr><td>Form keeps its values after adding</td><td>Nothing reset it — the key didn't change</td></tr>
+          <tr><td><code class="i">Cannot read properties of undefined</code></td><td>Destructuring a prop that wasn't passed</td></tr>
         </tbody>
       </table>
     </div>
@@ -1785,13 +1626,14 @@ if (error) return &lt;p className="error"&gt;{error}&lt;/p&gt;;
   <div class="top"><span class="step">Next</span><span class="sep">/</span><span>Week 3</span></div>
   <div class="body">
     <h2>Week 3 from here</h2>
+    <p class="lede">Everything today lives in memory. Refresh the page and it's gone.</p>
     <ul class="pts tight">
+      <li><strong><code class="i">useEffect</code> and <code class="i">fetch</code></strong> — load the list from a real API instead of a seed array</li>
+      <li><strong>Loading, error and empty states</strong> — the other three paths students never write</li>
       <li><strong>POST / PUT / DELETE</strong> — so the CRUD from Steps 6–8 actually persists</li>
       <li><strong>Custom hooks</strong> — <code class="i">useFetch</code>, and why hooks compose</li>
-      <li><strong>Optimistic updates</strong></li>
       <li><strong>Debounced search</strong> — state, effect and cleanup in one feature</li>
       <li><strong><code class="i">react-hook-form</code> + <code class="i">zod</code></strong> — now that they've hand-rolled it</li>
-      <li><strong><code class="i">useRef</code></strong> and <strong><code class="i">AbortController</code></strong></li>
     </ul>
   </div>
   <div class="foot"></div>
