@@ -379,7 +379,7 @@ tbody tr:last-child td { border-bottom: none; }
       <div class="title-meta">
         <span>10 steps</span>
         <span>2 sessions</span>
-        <span>~5 hours</span>
+        <span>~4.5 hours</span>
         <span><b>The app runs at the end of every step.</b></span>
       </div>
     </div>
@@ -442,7 +442,7 @@ tbody tr:last-child td { border-bottom: none; }
       </div>
       <div>
         <div class="rm"><span class="n">06</span><span class="t">Controlled form: Create</span><span class="d">45m</span></div>
-        <div class="rm"><span class="n">07</span><span class="t">Validation</span><span class="d">45m</span></div>
+        <div class="rm"><span class="n">07</span><span class="t">Validation</span><span class="d">35m</span></div>
         <div class="rm"><span class="n">08</span><span class="t">Update / Edit</span><span class="d">35m</span></div>
         <div class="rm"><span class="n">09</span><span class="t">Consolidate</span><span class="d">20m</span></div>
       </div>
@@ -460,7 +460,7 @@ tbody tr:last-child td { border-bottom: none; }
     <h3>Three components. Six pieces of state.</h3>
     <div class="roadmap" style="grid-template-columns:1fr">
       <div class="rm"><span class="n">App</span><span class="t"><code class="i">professionals</code> · <code class="i">query</code> · <code class="i">editingId</code></span><span class="d">owns the data</span></div>
-      <div class="rm"><span class="n">Form</span><span class="t"><code class="i">form</code> · <code class="i">errors</code> · <code class="i">touched</code></span><span class="d">owns the typing</span></div>
+      <div class="rm"><span class="n">Form</span><span class="t"><code class="i">form</code> · <code class="i">errors</code></span><span class="d">owns the typing</span></div>
       <div class="rm"><span class="n">Card</span><span class="t"><code class="i">expanded</code></span><span class="d">owns its own toggle</span></div>
     </div>
     <p class="note">Two more values are <strong>calculated</strong> in <code class="i">App</code>, never stored: <code class="i">visible</code> (the filtered list) and <code class="i">editing</code> (the professional being edited).</p>
@@ -1238,8 +1238,7 @@ setProfessionals(prev =&gt; [...prev, { ...form, id: crypto.randomUUID() }]);
 
 // in the form, after onSubmit(form)
 setForm(initialValues);
-setErrors({});
-setTouched({});</code></pre>
+setErrors({});</code></pre>
     <ul class="pts tight">
       <li><code class="i">[...prev, newItem]</code> — a new array, not <code class="i">.push()</code></li>
       <li><code class="i">{ ...form }</code> — a copy, so later edits to the form don't reach into the list</li>
@@ -1274,7 +1273,7 @@ function ProfessionalForm({ initialValues, isEditing, onSubmit, onCancel }) {
       <div class="bar"></div>
       <div class="inner">
         <div class="kicker">Timing matters here</div>
-        <p>Right now the form owns <strong>one</strong> piece of state, so moving it is cheap. After Step 7 it owns three, and the extraction turns into a refactor that eats fifteen minutes.</p>
+        <p>Right now the form owns <strong>one</strong> piece of state, so moving it is cheap. After Step 7 it owns two and has validation wired through it, and the extraction turns into a refactor that eats fifteen minutes.</p>
       </div>
     </div>
   </div>
@@ -1290,7 +1289,7 @@ function ProfessionalForm({ initialValues, isEditing, onSubmit, onCancel }) {
 <!-- ══════════════════════════ STEP 7 ══════════════════════════ -->
 
 <section class="slide" data-sec="Step 7">
-  <div class="top"><span class="step">Step 7</span><span class="sep">/</span><span>Validation</span><span class="time">45 min</span></div>
+  <div class="top"><span class="step">Step 7</span><span class="sep">/</span><span>Validation</span><span class="time">35 min</span></div>
   <div class="body">
     <div class="section-card">
       <div class="section-num">Step 07</div>
@@ -1305,7 +1304,7 @@ function ProfessionalForm({ initialValues, isEditing, onSubmit, onCancel }) {
 </section>
 
 <section class="slide" data-sec="Step 7" data-step="7a — Pure function">
-  <div class="top"><span class="step">Step 7a</span><span class="sep">/</span><span>Plain JavaScript</span><span class="time">45 min</span></div>
+  <div class="top"><span class="step">Step 7a</span><span class="sep">/</span><span>Plain JavaScript</span><span class="time">35 min</span></div>
   <div class="body">
     <h2>Write it outside the component</h2>
     <pre class="xs good"><code>const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -1328,15 +1327,16 @@ function validate(form) {
 </section>
 
 <section class="slide" data-sec="Step 7" data-step="7b — On submit">
-  <div class="top"><span class="step">Step 7b</span><span class="sep">/</span><span>Validate on submit</span><span class="time">45 min</span></div>
+  <div class="top"><span class="step">Step 7b</span><span class="sep">/</span><span>Validate on submit</span><span class="time">35 min</span></div>
   <div class="body">
     <h2>Check, store, bail out</h2>
-    <pre class="xs"><code>function handleSubmit(e) {
+    <pre class="xs"><code>const [errors, setErrors] = useState({});
+
+function handleSubmit(e) {
   e.preventDefault();
 
   const nextErrors = validate(form);
   setErrors(nextErrors);
-  setTouched(Object.fromEntries(FIELDS.map((field) =&gt; [field, true])));
 
   if (Object.keys(nextErrors).length &gt; 0) return;
 
@@ -1344,45 +1344,20 @@ function validate(form) {
 }</code></pre>
     <div>
       <div class="pre-label">Then show them</div>
-      <pre class="sm"><code>{errorFor("name") &amp;&amp; &lt;span className="form-error"&gt;{errors.name}&lt;/span&gt;}</code></pre>
+      <pre class="sm"><code>{errors.name &amp;&amp; &lt;span className="form-error"&gt;{errors.name}&lt;/span&gt;}</code></pre>
     </div>
-    <p class="note">Marking every field touched on submit is what makes errors appear for fields they never visited.</p>
+    <p class="note">The early <code class="i">return</code> is doing the real work — it's what stops the professional being added.</p>
     <p class="note">Same <code class="i">&amp;&amp;</code> pattern from Step 3 — and here the left side is a string, so an empty message would render nothing anyway.</p>
   </div>
   <div class="foot"></div>
   <div class="nt">
-    <p>The early <code>return</code> is doing real work: it stops the professional being added. Point at it.</p>
+    <p>Build the failing case first: submit an empty form and let the four messages appear together. Then fill it in and watch them clear.</p>
     <p>Skip the "should the submit button be disabled" debate entirely — it's a tangent at this level. Keep it enabled and show errors on submit.</p>
   </div>
 </section>
 
-<section class="slide" data-sec="Step 7" data-step="7c — Touched">
-  <div class="top"><span class="step">Step 7c</span><span class="sep">/</span><span>Touched</span><span class="time">45 min</span></div>
-  <div class="body">
-    <h2>Now fix the UX</h2>
-    <p class="lede">Errors shouting at you before you've typed anything is bad design.</p>
-    <pre class="xs"><code>const [touched, setTouched] = useState({});
-
-function handleBlur(e) {
-  setTouched(prev =&gt; ({ ...prev, [e.target.name]: true }));
-  setErrors(validate(form));
-}
-
-// only show a message once the field has been left
-function errorFor(field) {
-  return touched[field] ? errors[field] : undefined;
-}</code></pre>
-    <p class="note">The validation logic doesn't change at all. All you've changed is <em>when the message is allowed to appear.</em></p>
-  </div>
-  <div class="foot"></div>
-  <div class="nt">
-    <p>Build 7b first and let it be slightly annoying, then add <code>touched</code>. The improvement is obvious when they've felt the annoyance.</p>
-    <p>On submit you'll want to mark everything touched at once, otherwise errors for untouched fields stay hidden.</p>
-  </div>
-</section>
-
-<section class="slide" data-sec="Step 7" data-step="7d — Regex">
-  <div class="top"><span class="step">Step 7d</span><span class="sep">/</span><span>Beyond length checks</span><span class="time">45 min</span></div>
+<section class="slide" data-sec="Step 7" data-step="7c — Regex">
+  <div class="top"><span class="step">Step 7c</span><span class="sep">/</span><span>Beyond length checks</span><span class="time">35 min</span></div>
   <div class="body">
     <h2>The regex rule</h2>
     <pre class="sm"><code>const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
