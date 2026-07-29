@@ -1,18 +1,9 @@
 import { useState } from "react";
 
-const TRUNCATE_AT = 110;
-
 function ProfessionalCard({ professional, onEdit, onDelete }) {
   // Step 3 — local state. Every card gets its own `expanded` from this one
   // line, because state belongs to the instance, not to the function.
   const [expanded, setExpanded] = useState(false);
-
-  const isLong = professional.description.length > TRUNCATE_AT;
-
-  const description =
-    expanded || !isLong
-      ? professional.description
-      : `${professional.description.slice(0, TRUNCATE_AT)}…`;
 
   // Step 1 — the exercise: log this professional's name.
   function handleContact() {
@@ -28,16 +19,17 @@ function ProfessionalCard({ professional, onEdit, onDelete }) {
         <p className="professional-email">{professional.email}</p>
       )}
 
-      <p className="professional-description">{description}</p>
+      <button
+        type="button"
+        className="link-button"
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? "Hide info" : "Show info"}
+      </button>
 
-      {isLong && (
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => setExpanded(!expanded)}
-        >
-          {expanded ? "Show less" : "Show more"}
-        </button>
+      {/* Step 3 — `&&` renders the description or nothing at all. */}
+      {expanded && (
+        <p className="professional-description">{professional.description}</p>
       )}
 
       <div className="card-actions">
