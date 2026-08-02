@@ -1,3 +1,4 @@
+import { useState } from "react";
 import "./App.css";
 import ProfessionalCard from "./components/ProfessionalCard";
 import ProfessionalForm from "./components/ProfessionalForm";
@@ -30,6 +31,12 @@ const SEED_PROFESSIONALS = [
 ];
 
 function App() {
+  const [professionals, setProfessionals] = useState(SEED_PROFESSIONALS);
+
+  function handleDelete(id) {
+    setProfessionals((prev) => prev.filter((p) => p.id !== id));
+  }
+
   return (
     <div className="main-page">
       <h1 className="page-title">Search Professionals</h1>
@@ -45,10 +52,11 @@ function App() {
         <ProfessionalForm />
 
         <div className="professional-cards-container">
-          {SEED_PROFESSIONALS.map((professional) => (
+          {professionals.map((professional) => (
             <ProfessionalCard
               key={professional.id}
               professional={professional}
+              onDelete={handleDelete}
             />
           ))}
         </div>
