@@ -1,4 +1,8 @@
 function ProfessionalCard({ professional }) {
+  function handleContact() {
+    console.log(`Contacting ${professional.name}`);
+  }
+
   return (
     <div className="professional-card">
       <h2 className="professional-name">{professional.name}</h2>
@@ -13,7 +17,7 @@ function ProfessionalCard({ professional }) {
       <p className="professional-description">{professional.description}</p>
 
       <div className="card-actions">
-        <button type="button" className="btn">
+        <button type="button" className="btn" onClick={handleContact}>
           Contact
         </button>
         <button type="button" className="btn">
