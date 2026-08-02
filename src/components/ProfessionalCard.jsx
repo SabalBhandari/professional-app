@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 function ProfessionalCard({ professional }) {
-  const [count, setCount] = useState(0);
+  const [expanded, setExpanded] = useState(false);
 
   function handleContact() {
     console.log(`Contacting ${professional.name}`);
@@ -14,20 +14,19 @@ function ProfessionalCard({ professional }) {
 
       <p className="professional-email">{professional.email}</p>
 
-      <button type="button" className="link-button">
-        Show info
+      <button
+        type="button"
+        className="link-button"
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? "Hide info" : "Show info"}
       </button>
 
-      <p className="professional-description">{professional.description}</p>
+      {expanded ? (
+        <p className="professional-description">{professional.description}</p>
+      ) : null}
 
       <div className="card-actions">
-        <button
-          type="button"
-          className="btn"
-          onClick={() => setCount(count + 1)}
-        >
-          Clicked {count} times
-        </button>
         <button type="button" className="btn" onClick={handleContact}>
           Contact
         </button>
