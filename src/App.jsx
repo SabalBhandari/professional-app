@@ -32,6 +32,11 @@ const SEED_PROFESSIONALS = [
 
 function App() {
   const [professionals, setProfessionals] = useState(SEED_PROFESSIONALS);
+  const [query, setQuery] = useState("");
+
+  const visible = professionals.filter((p) =>
+    p.name.toLowerCase().includes(query.toLowerCase()),
+  );
 
   function handleDelete(id) {
     setProfessionals((prev) => prev.filter((p) => p.id !== id));
@@ -45,21 +50,27 @@ function App() {
         <input
           className="search-input"
           type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
           placeholder="Search by name…"
           aria-label="Search professionals by name"
         />
 
         <ProfessionalForm />
 
-        <div className="professional-cards-container">
-          {professionals.map((professional) => (
-            <ProfessionalCard
-              key={professional.id}
-              professional={professional}
-              onDelete={handleDelete}
-            />
-          ))}
-        </div>
+        {visible.length === 0 ? (
+          <p className="state-message">No professionals found</p>
+        ) : (
+          <div className="professional-cards-container">
+            {visible.map((professional) => (
+              <ProfessionalCard
+                key={professional.id}
+                professional={professional}
+                onDelete={handleDelete}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
