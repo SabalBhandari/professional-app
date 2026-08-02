@@ -1,4 +1,8 @@
+import { useState } from "react";
+
 function ProfessionalCard({ professional }) {
+  const [count, setCount] = useState(0);
+
   function handleContact() {
     console.log(`Contacting ${professional.name}`);
   }
@@ -17,6 +21,13 @@ function ProfessionalCard({ professional }) {
       <p className="professional-description">{professional.description}</p>
 
       <div className="card-actions">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => setCount(count + 1)}
+        >
+          Clicked {count} times
+        </button>
         <button type="button" className="btn" onClick={handleContact}>
           Contact
         </button>
