@@ -38,6 +38,13 @@ function App() {
     p.name.toLowerCase().includes(query.toLowerCase()),
   );
 
+  function handleSubmit(values) {
+    setProfessionals((prev) => [
+      ...prev,
+      { ...values, id: crypto.randomUUID() },
+    ]);
+  }
+
   function handleDelete(id) {
     setProfessionals((prev) => prev.filter((p) => p.id !== id));
   }
@@ -56,7 +63,7 @@ function App() {
           aria-label="Search professionals by name"
         />
 
-        <ProfessionalForm />
+        <ProfessionalForm onSubmit={handleSubmit} />
 
         {visible.length === 0 ? (
           <p className="state-message">No professionals found</p>
