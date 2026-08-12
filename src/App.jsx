@@ -33,21 +33,65 @@ const SEED_PROFESSIONALS = [
 function App() {
   const [professionals, setProfessionals] = useState(SEED_PROFESSIONALS);
   const [query, setQuery] = useState("");
+  const [editingId, setEditingId] = useState(null);
 
   const visible = professionals.filter((p) =>
-    p.name.toLowerCase().includes(query.toLowerCase()),
+    p.name.toLowerCase().includes(query.toLowerCase())
   );
 
   function handleSubmit(values) {
-    setProfessionals((prev) => [
-      ...prev,
-      { ...values, id: crypto.randomUUID() },
-    ]);
+    if (editingId) {
+      // Update existing professional
+      setProfessionals((prev) =>
+        prev.map((professional) =>
+          professional.id === editingId
+            ? { ...professional, ...values }
+            : professional
+        )
+      );
+
+      setEditingId(null);
+    } else {
+      // Add new professional
+      setProfessionals((prev) => [
+        ...prev,
+        {
+          ...values,
+          id: crypto.randomUUID(),
+        },
+      ]);
+    }
+  }
+
+  function handleEdit(professional) {
+    setEditingId(professional.id);
   }
 
   function handleDelete(id) {
-    setProfessionals((prev) => prev.filter((p) => p.id !== id));
+    const professional = professionals.find((p) => p.id === id);
+
+    if (!window.confirm(`Delete ${professional.name}?`)) {
+      return;
+    }
+
+    setProfessionals((prev) =>
+      prev.filter((professional) => professional.id !== id)
+    );
+
+    // If deleting the person currently being edited,
+    // return the form to Add mode.
+    if (editingId === id) {
+      setEditingId(null);
+    }
   }
+
+  function handleCancelEdit() {
+    setEditingId(null);
+  }
+
+  const editingProfessional = professionals.find(
+    (professional) => professional.id === editingId
+  );
 
   return (
     <div className="main-page">
@@ -63,7 +107,11 @@ function App() {
           aria-label="Search professionals by name"
         />
 
-        <ProfessionalForm onSubmit={handleSubmit} />
+        <ProfessionalForm
+          onSubmit={handleSubmit}
+          editingProfessional={editingProfessional}
+          onCancel={handleCancelEdit}
+        />
 
         {visible.length === 0 ? (
           <p className="state-message">No professionals found</p>
@@ -73,6 +121,7 @@ function App() {
               <ProfessionalCard
                 key={professional.id}
                 professional={professional}
+                onEdit={handleEdit}
                 onDelete={handleDelete}
               />
             ))}
